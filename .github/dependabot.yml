@@ -5,6 +5,14 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    # `@vitest/coverage-v8` peer-requires the exact same `vitest` version it was published
+    # against; Dependabot treats them as separate dependencies, so without this group it opens
+    # two PRs that each fail `npm ci` with an ERESOLVE peer-dependency conflict.
+    groups:
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/coverage-v8"
 
   - package-ecosystem: "github-actions"
     directory: "/"
