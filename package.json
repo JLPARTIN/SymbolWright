@@ -81,13 +81,13 @@
     "@eslint/js": "^9.29.0",
     "@secretlint/secretlint-rule-preset-recommend": "13.0.4",
     "@types/node": "^26.1.2",
-    "@vitest/coverage-v8": "^4.1.10",
+    "@vitest/coverage-v8": "^5.0.3",
     "eslint": "^10.8.0",
     "prettier": "^3.9.6",
     "secretlint": "13.0.4",
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.65.0",
-    "vitest": "^4.1.8"
+    "vitest": "^5.0.3"
   },
   "engines": {
     "node": ">=22.5.0"
