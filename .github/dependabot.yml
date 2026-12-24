@@ -10,6 +10,13 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # `codeql-action/init` and `codeql-action/analyze` must run the same version: `analyze` rejects a
+    # config written by a different version of `init`. Dependabot treats each sub-action as its own
+    # dependency, so without this group it opens two PRs that can each only fail CI.
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action/*"
 
   # Keeps the Dockerfile's pinned base-image digests (FROM node:22-alpine@sha256:...) current --
   # without this, a digest pin never updates itself and silently stops receiving upstream security
