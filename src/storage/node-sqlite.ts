@@ -11,8 +11,8 @@ const require = createRequire(import.meta.url)
  */
 export function openSqliteDatabase(
   dbPath: string,
-  options: DatabaseSyncOptions = {},
-): DatabaseSync {
+  options: NodeSqlite.DatabaseSyncOptions = {},
+): NodeSqlite.DatabaseSync {
   const sqlite = require('node:sqlite') as typeof NodeSqlite
   return new sqlite.DatabaseSync(dbPath, options)
 }
