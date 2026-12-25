@@ -102,6 +102,12 @@ All notable changes to SymbolWright (formerly CodeMind) are documented in this f
 
 ### Changed
 
+- **Minimum Node.js version is now 22.18.0** (was 22.5.0), with Node 24 (24.4.0+) also supported.
+  Earlier 22.x releases never fully worked: they lack `node:sqlite`, its FTS5 module, or its
+  `readBigInts` option. `symbolwright doctor` now fails with an upgrade message on older versions,
+  including those without `node:sqlite`, and warns on 23.x and 24.0-24.3, which lack the same
+  features. The `Node Compatibility` workflow tests 22.18.0, the latest 22.x, and 24.
+
 - **Authoritative execution caller migration (Sandbox Bundle PR 4/7)**: routes Bash, validation,
   portability, autonomy, MCP, Git, and related structured command callers through the sandbox
   broker and reduces the legacy runtime Docker runner to a brokered compatibility adapter.

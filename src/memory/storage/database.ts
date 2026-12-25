@@ -1,6 +1,8 @@
 import { existsSync, mkdirSync, renameSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import type { DatabaseSync } from 'node:sqlite'
+
+import { openSqliteDatabase } from '../../storage/node-sqlite.js'
 
 const DEFAULT_DB_DIR = resolve(process.cwd(), '.symbolwright/memory')
 const DEFAULT_DB_PATH = join(DEFAULT_DB_DIR, 'symbolwright.db')
@@ -57,7 +59,7 @@ export class MemoryDatabase {
       }
     }
 
-    this.db = new DatabaseSync(dbPath)
+    this.db = openSqliteDatabase(dbPath)
     this.db.exec('PRAGMA journal_mode = WAL')
     this.initializeSchema()
   }

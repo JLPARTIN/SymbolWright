@@ -40,14 +40,29 @@ export interface DoctorReport {
   readonly healthy: boolean
 }
 
-function checkNodeVersion(): DoctorCheck {
-  const version = process.version
-  const [majorRaw, minorRaw] = version.slice(1).split('.')
-  const major = Number(majorRaw)
-  const minor = Number(minorRaw)
-  const meetsFloor = major > 22 || (major === 22 && minor >= 5)
-  const status = meetsFloor ? 'PASS' : 'FAIL'
-  return { name: 'Node.js version', status, detail: `${version} (>= 22.5.0 required)` }
+/** Lowest supported Node.js version. Must match `engines.node` in package.json. */
+export const MINIMUM_NODE_VERSION = '22.18.0'
+
+export function checkNodeVersion(version: string = process.version): DoctorCheck {
+  const name = 'Node.js version'
+  const [major = 0, minor = 0] = version.replace(/^v/, '').split('.').map(Number)
+
+  if (major < 22 || (major === 22 && minor < 18)) {
+    return {
+      name,
+      status: 'FAIL',
+      detail: `${version} is not supported. Upgrade to Node.js ${MINIMUM_NODE_VERSION} or later (Node.js 24 is also supported).`,
+    }
+  }
+  // These are newer than the minimum but predate the `node:sqlite` features backported to 22.18.0.
+  if (major === 23 || (major === 24 && minor < 4)) {
+    return {
+      name,
+      status: 'WARN',
+      detail: `${version} lacks SQLite features SymbolWright needs. Use Node.js 22.18.0+ (22.x) or 24.4.0+.`,
+    }
+  }
+  return { name, status: 'PASS', detail: `${version} (>= ${MINIMUM_NODE_VERSION} required)` }
 }
 
 function checkPackageJson(workspaceRoot: string): DoctorCheck {
