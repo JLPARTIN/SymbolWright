@@ -40,14 +40,25 @@ export interface DoctorReport {
   readonly healthy: boolean
 }
 
-function checkNodeVersion(): DoctorCheck {
-  const version = process.version
-  const [majorRaw, minorRaw] = version.slice(1).split('.')
-  const major = Number(majorRaw)
-  const minor = Number(minorRaw)
-  const meetsFloor = major > 22 || (major === 22 && minor >= 5)
-  const status = meetsFloor ? 'PASS' : 'FAIL'
-  return { name: 'Node.js version', status, detail: `${version} (>= 22.5.0 required)` }
+/**
+ * Supported Node.js versions. Must match `engines.node` in package.json and `checkNodeVersion`.
+ * 23.x and 24.0-24.3 are excluded because they lack `node:sqlite` features backported to 22.18.0.
+ */
+export const SUPPORTED_NODE_RANGE = '^22.18.0 || >=24.4.0'
+
+export function checkNodeVersion(version: string = process.version): DoctorCheck {
+  const name = 'Node.js version'
+  const [major = 0, minor = 0] = version.replace(/^v/, '').split('.').map(Number)
+  const supported = (major === 22 && minor >= 18) || (major === 24 && minor >= 4) || major > 24
+
+  if (!supported) {
+    return {
+      name,
+      status: 'FAIL',
+      detail: `${version} is not supported. Upgrade to Node.js 22.18.0 or later in the 22.x line, or 24.4.0 or later.`,
+    }
+  }
+  return { name, status: 'PASS', detail: `${version} (${SUPPORTED_NODE_RANGE} required)` }
 }
 
 function checkPackageJson(workspaceRoot: string): DoctorCheck {

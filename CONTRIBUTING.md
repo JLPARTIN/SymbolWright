@@ -16,7 +16,7 @@ issue.
 
 ## Development setup
 
-Requirements: Node.js `>=22.5.0` (see `package.json` `engines`) and npm.
+Requirements: Node.js 22.18.0+ (see `package.json` `engines`) or Node.js 24 (24.4.0+), and npm.
 
 ```bash
 git clone https://github.com/JLPARTIN/SymbolWright.git

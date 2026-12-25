@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto'
 import { chmodSync, existsSync, mkdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { DatabaseSync, type StatementSync } from 'node:sqlite'
+import type { DatabaseSync, StatementSync } from 'node:sqlite'
+
+import { openSqliteDatabase } from '../storage/node-sqlite.js'
 
 const SCHEMA_VERSION = 1
 const DEFAULT_RESERVATION_TTL_MS = 5 * 60 * 1000
@@ -84,7 +86,7 @@ export class GovernanceStore {
     try {
       // `readBigInts: true` makes every INTEGER column read back as `bigint` uniformly, so a
       // large accumulated total is never silently truncated or misread through a JS `number`.
-      this.#db = new DatabaseSync(dbPath, { readBigInts: true })
+      this.#db = openSqliteDatabase(dbPath, { readBigInts: true })
     } catch (error) {
       throw new GovernanceStoreError(
         `Governance store at ${dbPath} could not be opened: ${error instanceof Error ? error.message : String(error)}`,

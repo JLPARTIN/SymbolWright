@@ -1,9 +1,42 @@
+import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-import { DOCTOR_BLOCK_ID, runDoctor, renderDoctorReport } from './cli-doctor.js'
+import {
+  checkNodeVersion,
+  DOCTOR_BLOCK_ID,
+  renderDoctorReport,
+  runDoctor,
+  SUPPORTED_NODE_RANGE,
+} from './cli-doctor.js'
 
 const WORKSPACE = path.resolve(import.meta.dirname, '..')
+
+describe('checkNodeVersion', () => {
+  it.each(['v20.19.0', 'v22.5.0', 'v22.17.1', 'v23.11.1', 'v24.0.0', 'v24.3.0'])(
+    'fails %s with an upgrade message',
+    (version) => {
+      const check = checkNodeVersion(version)
+
+      expect(check.status).toBe('FAIL')
+      expect(check.detail).toContain(`${version} is not supported. Upgrade to Node.js 22.18.0`)
+      expect(check.detail).toContain('24.4.0')
+    },
+  )
+
+  it.each(['v22.18.0', 'v22.24.0', 'v24.4.0', 'v24.24.0', 'v26.0.0'])('passes %s', (version) => {
+    expect(checkNodeVersion(version).status).toBe('PASS')
+  })
+
+  it('matches the range declared in package.json and package-lock.json', () => {
+    const readJson = (file: string): unknown =>
+      JSON.parse(fs.readFileSync(path.join(WORKSPACE, file), 'utf8'))
+    const engines = { node: SUPPORTED_NODE_RANGE }
+
+    expect(readJson('package.json')).toMatchObject({ engines })
+    expect(readJson('package-lock.json')).toMatchObject({ packages: { '': { engines } } })
+  })
+})
 
 describe('runDoctor', () => {
   it('returns a report with block ID', () => {
