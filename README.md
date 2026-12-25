@@ -321,7 +321,7 @@ npm run validate      audit + typecheck + lint + format + coverage + build + rel
 
 ## CI Strategy
 
-Normal PR validation runs on Node 22 for one clear required signal. The separate `Node Compatibility` workflow re-proves the same baseline (Node 22, matching the `>=22.5.0` floor in `package.json`) and can be run manually or on schedule.
+Normal PR validation runs on Node 22 for one clear required signal. The separate `Node Compatibility` workflow tests the exact `>=22.5.0` floor in `package.json` (Node 22.5.0), the latest Node 22, and Node 24, and can be run manually or on schedule.
 
 ## Current Foundation Docs
 

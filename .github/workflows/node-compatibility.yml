@@ -22,7 +22,8 @@ jobs:
         # Only test versions at or above package.json's "engines" floor
         # (>=22.5.0) -- Node 20 is not a supported runtime, so testing it
         # here gave false confidence rather than real compatibility signal.
-        node-version: [22]
+        # 22.5.0 is that exact floor, 22 is the latest 22.x, and 24 is the next LTS line.
+        node-version: ['22.5.0', 22, 24]
 
     steps:
       - name: Checkout repository
