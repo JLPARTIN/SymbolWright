@@ -5,29 +5,22 @@ import { describe, expect, it } from 'vitest'
 import {
   checkNodeVersion,
   DOCTOR_BLOCK_ID,
-  MINIMUM_NODE_VERSION,
   renderDoctorReport,
   runDoctor,
+  SUPPORTED_NODE_RANGE,
 } from './cli-doctor.js'
 
 const WORKSPACE = path.resolve(import.meta.dirname, '..')
 
 describe('checkNodeVersion', () => {
-  it.each(['v20.19.0', 'v22.5.0', 'v22.17.1'])('fails %s with an upgrade message', (version) => {
-    const check = checkNodeVersion(version)
-
-    expect(check.status).toBe('FAIL')
-    expect(check.detail).toContain(version)
-    expect(check.detail).toContain(`Upgrade to Node.js ${MINIMUM_NODE_VERSION} or later`)
-  })
-
-  it.each(['v23.11.1', 'v24.0.0', 'v24.3.0'])(
-    'warns on %s, which lacks SQLite features',
+  it.each(['v20.19.0', 'v22.5.0', 'v22.17.1', 'v23.11.1', 'v24.0.0', 'v24.3.0'])(
+    'fails %s with an upgrade message',
     (version) => {
       const check = checkNodeVersion(version)
 
-      expect(check.status).toBe('WARN')
-      expect(check.detail).toContain('24.4.0+')
+      expect(check.status).toBe('FAIL')
+      expect(check.detail).toContain(`${version} is not supported. Upgrade to Node.js 22.18.0`)
+      expect(check.detail).toContain('24.4.0')
     },
   )
 
@@ -35,10 +28,10 @@ describe('checkNodeVersion', () => {
     expect(checkNodeVersion(version).status).toBe('PASS')
   })
 
-  it('matches the minimum declared in package.json and package-lock.json', () => {
+  it('matches the range declared in package.json and package-lock.json', () => {
     const readJson = (file: string): unknown =>
       JSON.parse(fs.readFileSync(path.join(WORKSPACE, file), 'utf8'))
-    const engines = { node: `>=${MINIMUM_NODE_VERSION}` }
+    const engines = { node: SUPPORTED_NODE_RANGE }
 
     expect(readJson('package.json')).toMatchObject({ engines })
     expect(readJson('package-lock.json')).toMatchObject({ packages: { '': { engines } } })

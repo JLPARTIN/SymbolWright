@@ -90,7 +90,7 @@
     "vitest": "^5.0.3"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": "^22.18.0 || >=24.4.0"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
