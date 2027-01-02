@@ -314,6 +314,7 @@ npm test              vitest run
 npm run test:coverage vitest run --coverage
 npm run lint          eslint src/
 npm run audit         npm audit --omit=dev --audit-level=high
+npm run audit:all     npm audit --audit-level=high
 npm run build         tsc -p tsconfig.json
 npm run build:app     npm run typecheck && npm run build
 npm run validate      audit + typecheck + lint + format + coverage + build + release-readiness

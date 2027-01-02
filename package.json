@@ -36,13 +36,14 @@
     "test:sandbox-runner-contract": "vitest run src/runtime/sandbox/sandbox-runner.spec.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "build:app": "npm run typecheck && npm run build",
-    "validate": "npm run audit && npm run test:release-scripts && npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run build && npm run release-readiness",
+    "validate": "npm run audit && npm run audit:all && npm run test:release-scripts && npm run typecheck && npm run lint && npm run format:check && npm run test:coverage && npm run build && npm run release-readiness",
     "prepublishOnly": "npm run validate",
     "lint": "eslint src/",
     "lint:fix": "eslint src/ --fix",
     "format": "prettier --write src/",
     "format:check": "prettier --check src/",
     "audit": "npm audit --omit=dev --audit-level=high",
+    "audit:all": "npm audit --audit-level=high",
     "doctor": "node dist/cli.js doctor",
     "release-readiness": "node dist/cli-release-closure.js && node dist/cli.js release-readiness",
     "build-ledger": "node dist/cli.js build-ledger",
@@ -95,5 +96,13 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
     "sql.js": "^1.17.0"
+  },
+  "overrides": {
+    "@isaacs/nonrecursive-glob-match": "1.1.15",
+    "cross-spawn": "7.1.2",
+    "fast-uri": "3.1.9",
+    "js-yaml": "4.4.1",
+    "minimatch": "11.0.33",
+    "semver": "7.8.6"
   }
 }
