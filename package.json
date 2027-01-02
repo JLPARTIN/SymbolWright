@@ -80,9 +80,9 @@
   "devDependencies": {
     "@eslint/js": "^9.29.0",
     "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
-    "@types/node": "^26.1.2",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.0.3",
-    "eslint": "^10.8.0",
+    "eslint": "^10.17.0",
     "prettier": "^3.10.3",
     "secretlint": "13.0.4",
     "typescript": "^5.8.3",
@@ -94,6 +94,6 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.115.0",
-    "sql.js": "^1.14.2"
+    "sql.js": "^1.17.0"
   }
 }
