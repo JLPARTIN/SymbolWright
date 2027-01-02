@@ -160,7 +160,7 @@ export async function renderMcpCallCommand(
       toolArguments = parsed as Record<string, unknown>
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      throw new Error(`Failed to parse tool arguments as JSON: ${message}`)
+      throw new Error(`Failed to parse tool arguments as JSON: ${message}`, { cause: error })
     }
   }
 

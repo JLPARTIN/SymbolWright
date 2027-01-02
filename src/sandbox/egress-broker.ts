@@ -400,8 +400,6 @@ export class SandboxEgressSession {
 
     let current = auditUrl
     let method = auditRequestMethod
-    let headers: Readonly<Record<string, string>> = Object.freeze({})
-    let currentBody: Uint8Array = new Uint8Array()
     let hopCount = 0
     let operationRequestCount = 0
     let operationSent = 0
@@ -421,8 +419,8 @@ export class SandboxEgressSession {
       const authorized = mapPolicyError(() => authorizeEgressRequest(this.policy, descriptor))
       current = authorized.url
       method = authorized.method
-      headers = authorized.headers
-      currentBody = body
+      let headers = authorized.headers
+      let currentBody = body
 
       for (;;) {
         assertNotCancelled(input.signal)
@@ -596,7 +594,6 @@ export class SandboxEgressSession {
           bytesSent: operationSent,
           bytesReceived: operationReceived,
         })
-        metricsFinished = true
       }
       throw brokerError
     } finally {

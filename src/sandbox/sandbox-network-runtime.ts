@@ -149,6 +149,7 @@ function loadPolicyDocument(
   } catch (error) {
     throw new Error(
       `Unable to parse ${SANDBOX_NETWORK_POLICY_FILE_ENV}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
     )
   }
   if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {

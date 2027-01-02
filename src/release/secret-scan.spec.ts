@@ -20,6 +20,19 @@ import {
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..')
 const fixtureDirs: string[] = []
+// Secretlint v15 ignores dummy runs such as `ghp_zzzz...` and classic GitHub tokens with an
+// invalid CRC32 checksum. These fixtures are shaped like real secrets without being live credentials.
+// secretlint-disable-next-line
+const GITHUB_TOKEN_FIXTURE = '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'
+// secretlint-disable-next-line
+const NPM_TOKEN_FIXTURE = 'npm_aB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0eF12'
+// secretlint-disable-next-line
+const PRIVATE_KEY_FIXTURE = [
+  '-----BEGIN RSA PRIVATE KEY-----',
+  'MIaB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0eFaB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0eFaB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0eFaB3dE6gH9jK2mN5pQ8sT1vW4yZ7bC0eF',
+  '-----END RSA PRIVATE KEY-----',
+  '',
+].join('\n')
 
 function createFixtureDir(files: Record<string, string>): string {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'symbolwright-secret-scan-fixture-'))
@@ -84,7 +97,7 @@ describe('runSecretlintOnFiles', () => {
   it('detects a GitHub-token-shaped fixture and reports it as a finding', () => {
     const dir = createFixtureDir({
       // secretlint-disable-next-line
-      'leaky.txt': 'token: ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n',
+      'leaky.txt': `token: ${GITHUB_TOKEN_FIXTURE}\n`,
     })
     const result = runSecretlintOnFiles(REPO_ROOT, ['leaky.txt'], 'source', { cwd: dir })
     expect(result.status).toBe('FAIL')
@@ -96,13 +109,7 @@ describe('runSecretlintOnFiles', () => {
 
   it('detects a private-key-shaped fixture', () => {
     const dir = createFixtureDir({
-      'key.pem': [
-        '-----BEGIN RSA PRIVATE KEY-----',
-        'MIIEpAIBAAKCAQEA1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
-        'MIIEpAIBAAKCAQEA1234567890abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ',
-        '-----END RSA PRIVATE KEY-----',
-        '',
-      ].join('\n'),
+      'key.pem': PRIVATE_KEY_FIXTURE,
     })
     const result = runSecretlintOnFiles(REPO_ROOT, ['key.pem'], 'source', { cwd: dir })
     expect(result.status).toBe('FAIL')
@@ -114,7 +121,7 @@ describe('runSecretlintOnFiles', () => {
   it('detects an npm-token-shaped fixture', () => {
     const dir = createFixtureDir({
       // secretlint-disable-next-line
-      '.npmrc': '//registry.npmjs.org/:_authToken=npm_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n',
+      '.npmrc': `//registry.npmjs.org/:_authToken=${NPM_TOKEN_FIXTURE}\n`,
     })
     const result = runSecretlintOnFiles(REPO_ROOT, ['.npmrc'], 'source', { cwd: dir })
     expect(result.status).toBe('FAIL')
@@ -123,7 +130,7 @@ describe('runSecretlintOnFiles', () => {
 
   it('never includes the raw secret value or sourceContent in a finding', () => {
     // secretlint-disable-next-line
-    const secret = 'ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'
+    const secret = GITHUB_TOKEN_FIXTURE
     const dir = createFixtureDir({
       // secretlint-disable-next-line
       'leaky.txt': `token: ${secret}\n`,
@@ -139,7 +146,7 @@ describe('runSecretlintOnFiles', () => {
       'suppressed.txt': [
         '// secretlint-disable-next-line',
         // secretlint-disable-next-line
-        'const fake = "ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"',
+        `const fake = "${GITHUB_TOKEN_FIXTURE}"`,
         '',
       ].join('\n'),
     })
@@ -232,7 +239,7 @@ describe('runGitHistorySecretScan', () => {
     fs.writeFileSync(
       path.join(dir, 'secret.txt'),
       // secretlint-disable-next-line
-      'token: ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n',
+      `token: ${GITHUB_TOKEN_FIXTURE}\n`,
     )
     execFileSync('git', ['add', 'secret.txt'], { cwd: dir })
     execFileSync('git', ['commit', '--quiet', '-m', 'add secret'], { cwd: dir })
@@ -272,7 +279,7 @@ describe('runNpmPackSecretScan', () => {
   it('detects a secret-shaped fixture inside the packed tarball', () => {
     const dir = createPackFixture({
       // secretlint-disable-next-line
-      'index.js': 'module.exports = "ghp_zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"\n',
+      'index.js': `module.exports = "${GITHUB_TOKEN_FIXTURE}"\n`,
     })
     const result = runNpmPackSecretScan(dir)
     expect(result.status).toBe('FAIL')
@@ -303,9 +310,9 @@ describe('readSecretlintVersion / readSecretlintRulesetId', () => {
     expect(readSecretlintVersion(dir)).toBe('unknown')
   })
 
-  it('falls back to "unknown" name/version when the ruleset preset package metadata is incomplete', () => {
+  it('uses the installed secretlint version as the bundled recommend preset identity', () => {
     const dir = createFixtureDir({})
-    const pkgDir = path.join(dir, 'node_modules', '@secretlint', 'secretlint-rule-preset-recommend')
+    const pkgDir = path.join(dir, 'node_modules', 'secretlint')
     fs.mkdirSync(pkgDir, { recursive: true })
     fs.writeFileSync(path.join(pkgDir, 'package.json'), JSON.stringify({}))
     expect(readSecretlintRulesetId(dir)).toBe(

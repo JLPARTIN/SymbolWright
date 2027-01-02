@@ -165,7 +165,7 @@ class StrongSandboxContainerController implements SandboxBackendExecutionControl
     const started = Date.parse(this.input.startedAt)
     let workspace: MaterializedSandboxWorkspace | undefined
     let containerCreated = false
-    let status: SandboxExecutionResult['status'] = 'internal-error'
+    let status: SandboxExecutionResult['status']
     let stdout = ''
     let stderr = ''
     let exitCode: number | undefined
@@ -174,7 +174,6 @@ class StrongSandboxContainerController implements SandboxBackendExecutionControl
     let verificationLevel: VerificationLevel = 'UNVERIFIED'
     let artifacts: SandboxExecutionResult['artifacts'] = []
     const diagnostics: SandboxDiagnostic[] = []
-    let cleanupAttempted = false
     let cleanupSucceeded = true
     const cleanupWarnings: string[] = []
 
@@ -314,7 +313,6 @@ class StrongSandboxContainerController implements SandboxBackendExecutionControl
         diagnostics.push({ severity: 'error', message: boundedMessage(message) })
       }
     } finally {
-      cleanupAttempted = true
       if (containerCreated && this.plan !== undefined) {
         const removal = await runStandaloneCommand(
           this.plan.commands.remove,
@@ -349,7 +347,7 @@ class StrongSandboxContainerController implements SandboxBackendExecutionControl
       verificationLevel,
       artifacts,
       diagnostics,
-      cleanupAttempted,
+      cleanupAttempted: true,
       cleanupSucceeded,
       cleanupWarnings,
       ...(exitCode === undefined ? {} : { exitCode }),

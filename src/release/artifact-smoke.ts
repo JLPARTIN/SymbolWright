@@ -185,7 +185,9 @@ function smokeProfile(image: string, profile: 'local' | 'hosted'): void {
   } catch (error) {
     const logs = spawnSync('docker', ['logs', name], { encoding: 'utf8' })
     const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`${detail}\nContainer logs:\n${logs.stdout ?? ''}${logs.stderr ?? ''}`)
+    throw new Error(`${detail}\nContainer logs:\n${logs.stdout ?? ''}${logs.stderr ?? ''}`, {
+      cause: error,
+    })
   } finally {
     spawnSync('docker', ['rm', '-f', name], { stdio: 'ignore' })
     spawnSync('docker', ['volume', 'rm', '-f', volume], { stdio: 'ignore' })

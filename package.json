@@ -79,7 +79,6 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@secretlint/secretlint-rule-preset-recommend": "13.1.0",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.0.3",
     "eslint": "^10.17.0",
