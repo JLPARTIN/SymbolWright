@@ -194,7 +194,7 @@ describe('anthropic-provider', () => {
       ])
     })
 
-    it('passes system prompt and temperature to the SDK', async () => {
+    it('passes the system prompt to the SDK and omits temperature', async () => {
       const provider = createAnthropicProvider({ apiKey: 'test-key' })
 
       mockStreamFn.mockReturnValue(
@@ -215,7 +215,7 @@ describe('anthropic-provider', () => {
 
       const callArgs = mockStreamFn.mock.calls[0]?.[0] as Record<string, unknown>
       expect(callArgs['system']).toBe('Be helpful.')
-      expect(callArgs['temperature']).toBe(0.5)
+      expect(callArgs['temperature']).toBeUndefined()
     })
 
     it('uses default model and maxTokens', async () => {

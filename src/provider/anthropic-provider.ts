@@ -90,7 +90,7 @@ export function createAnthropicProvider(config: AnthropicProviderConfig): LLMPro
         stream: true,
         ...(tools !== undefined && tools.length > 0 ? { tools: toAnthropicTools(tools) } : {}),
         ...(options?.systemPrompt !== undefined ? { system: options.systemPrompt } : {}),
-        ...(options?.temperature !== undefined ? { temperature: options.temperature } : {}),
+        // SDK 1.x sends Anthropic API version 2026-10-21, which rejects temperature/top_p/top_k.
         ...(options?.stopSequences !== undefined
           ? { stop_sequences: [...options.stopSequences] }
           : {}),
