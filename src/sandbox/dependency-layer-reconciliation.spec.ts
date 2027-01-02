@@ -11,6 +11,7 @@ import type {
 import { reconcileDependencyLayers } from './dependency-layer-reconciliation.js'
 
 const roots: string[] = []
+const CLOCK = new Date('2026-07-30T12:00:00.000Z')
 
 afterEach(async () => {
   await Promise.all(roots.splice(0).map((root) => fs.rm(root, { recursive: true, force: true })))
@@ -26,6 +27,14 @@ function fakeBindingStore(
   summaries: readonly DependencyLayerBindingSummary[],
 ): DependencyLayerBindingStore {
   return { listBindings: vi.fn(async () => summaries) } as unknown as DependencyLayerBindingStore
+}
+
+function clockAt(when: Date): () => Date {
+  return () => when
+}
+
+async function stamp(target: string, when: Date): Promise<void> {
+  await fs.utimes(target, when, when)
 }
 
 describe('reconcileDependencyLayers', () => {
@@ -48,11 +57,13 @@ describe('reconcileDependencyLayers', () => {
     const layersRoot = path.join(stateRoot, 'layers')
     const orphan = path.join(layersRoot, '.layer-1-tmp-abc123')
     await fs.mkdir(orphan, { recursive: true })
+    await stamp(orphan, CLOCK)
 
     const result = await reconcileDependencyLayers({
       stateRoot,
       bindingStore: fakeBindingStore([]),
       minOrphanAgeMs: 0,
+      now: clockAt(CLOCK),
     })
 
     expect(result.orphanedTempDirsRemoved).toBe(1)
@@ -64,11 +75,13 @@ describe('reconcileDependencyLayers', () => {
     const layersRoot = path.join(stateRoot, 'layers')
     const inFlight = path.join(layersRoot, '.layer-2-tmp-def456')
     await fs.mkdir(inFlight, { recursive: true })
+    await stamp(inFlight, CLOCK)
 
     const result = await reconcileDependencyLayers({
       stateRoot,
       bindingStore: fakeBindingStore([]),
       minOrphanAgeMs: 60 * 60 * 1000,
+      now: clockAt(CLOCK),
     })
 
     expect(result.orphanedTempDirsRemoved).toBe(0)
@@ -81,11 +94,13 @@ describe('reconcileDependencyLayers', () => {
     const layersRoot = path.join(stateRoot, 'layers')
     const realLayer = path.join(layersRoot, 'layer-1')
     await fs.mkdir(realLayer, { recursive: true })
+    await stamp(realLayer, CLOCK)
 
     const result = await reconcileDependencyLayers({
       stateRoot,
       bindingStore: fakeBindingStore([]),
       minOrphanAgeMs: 0,
+      now: clockAt(CLOCK),
     })
 
     expect(result.orphanedTempDirsRemoved).toBe(0)
@@ -97,7 +112,9 @@ describe('reconcileDependencyLayers', () => {
     const layersRoot = path.join(stateRoot, 'layers')
     await fs.mkdir(layersRoot, { recursive: true })
     for (let i = 0; i < 3; i += 1) {
-      await fs.mkdir(path.join(layersRoot, `.layer-${i}-tmp-x`), { recursive: true })
+      const orphan = path.join(layersRoot, `.layer-${i}-tmp-x`)
+      await fs.mkdir(orphan, { recursive: true })
+      await stamp(orphan, CLOCK)
     }
 
     const result = await reconcileDependencyLayers({
@@ -105,6 +122,7 @@ describe('reconcileDependencyLayers', () => {
       bindingStore: fakeBindingStore([]),
       minOrphanAgeMs: 0,
       maxRemovals: 2,
+      now: clockAt(CLOCK),
     })
 
     expect(result.orphanedTempDirsRemoved).toBe(2)
@@ -114,20 +132,61 @@ describe('reconcileDependencyLayers', () => {
   it('is idempotent -- a second pass over already-reconciled state removes nothing further', async () => {
     const stateRoot = await temporaryRoot()
     const layersRoot = path.join(stateRoot, 'layers')
-    await fs.mkdir(path.join(layersRoot, '.layer-1-tmp-abc'), { recursive: true })
+    const orphan = path.join(layersRoot, '.layer-1-tmp-abc')
+    await fs.mkdir(orphan, { recursive: true })
+    await stamp(orphan, CLOCK)
 
     const first = await reconcileDependencyLayers({
       stateRoot,
       bindingStore: fakeBindingStore([]),
       minOrphanAgeMs: 0,
+      now: clockAt(CLOCK),
     })
     const second = await reconcileDependencyLayers({
       stateRoot,
       bindingStore: fakeBindingStore([]),
       minOrphanAgeMs: 0,
+      now: clockAt(CLOCK),
     })
 
     expect(first.orphanedTempDirsRemoved).toBe(1)
     expect(second.orphanedTempDirsRemoved).toBe(0)
+  })
+
+  it('treats a directory whose mtime is slightly ahead of now as age zero, so a zero minimum age still removes it', async () => {
+    const stateRoot = await temporaryRoot()
+    const layersRoot = path.join(stateRoot, 'layers')
+    const orphan = path.join(layersRoot, '.layer-1-tmp-future')
+    await fs.mkdir(orphan, { recursive: true })
+    await stamp(orphan, new Date(CLOCK.getTime() + 5_000))
+
+    const result = await reconcileDependencyLayers({
+      stateRoot,
+      bindingStore: fakeBindingStore([]),
+      minOrphanAgeMs: 0,
+      now: clockAt(CLOCK),
+    })
+
+    expect(result.orphanedTempDirsRemoved).toBe(1)
+    await expect(fs.stat(orphan)).rejects.toMatchObject({ code: 'ENOENT' })
+  })
+
+  it('still skips a future-mtime staging directory when the minimum age is positive, so clock skew cannot race an in-flight materialization', async () => {
+    const stateRoot = await temporaryRoot()
+    const layersRoot = path.join(stateRoot, 'layers')
+    const inFlight = path.join(layersRoot, '.layer-2-tmp-future')
+    await fs.mkdir(inFlight, { recursive: true })
+    await stamp(inFlight, new Date(CLOCK.getTime() + 5_000))
+
+    const result = await reconcileDependencyLayers({
+      stateRoot,
+      bindingStore: fakeBindingStore([]),
+      minOrphanAgeMs: 60 * 60 * 1000,
+      now: clockAt(CLOCK),
+    })
+
+    expect(result.orphanedTempDirsRemoved).toBe(0)
+    expect(result.orphanedTempDirsSkipped).toBe(1)
+    await expect(fs.stat(inFlight)).resolves.toBeDefined()
   })
 })

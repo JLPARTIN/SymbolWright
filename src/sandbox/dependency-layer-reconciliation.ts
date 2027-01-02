@@ -68,7 +68,11 @@ export async function reconcileDependencyLayers(
     const stat = await fs.lstat(fullPath).catch(() => undefined)
     if (stat === undefined || !stat.isDirectory()) continue
 
-    const ageMs = now().getTime() - stat.mtime.getTime()
+    // Filesystem mtime and `now()` are different clocks: timestamp rounding or a brief
+    // skew can make a just-created directory appear slightly in the future. Clamp that
+    // negative age to zero so `minOrphanAgeMs: 0` still means "any existing orphan",
+    // while a positive minimum age still protects in-flight materializations.
+    const ageMs = Math.max(0, now().getTime() - stat.mtime.getTime())
     if (ageMs < minAgeMs) {
       skipped += 1
       continue
