@@ -140,6 +140,7 @@ export class SandboxNetworkGateway {
       if (error instanceof ConcurrencyLimitExceededError) {
         throw new Error(
           `DEPENDENCY_PROCESS_CONCURRENCY_EXCEEDED: this process already has ${error.limit} concurrent dependency acquisition(s) in flight; try again shortly.`,
+          { cause: error },
         )
       }
       throw error

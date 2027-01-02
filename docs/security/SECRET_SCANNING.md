@@ -6,13 +6,16 @@ This document describes SymbolWright's dedicated secret-scanning gate, part of
 
 ## Scanner choice
 
-[secretlint](https://github.com/secretlint/secretlint) with
-`@secretlint/secretlint-rule-preset-recommend`, installed as an exact-pinned (`--save-exact`) npm
-devDependency. Its integrity is guaranteed the same way every other dependency in this repository
-is — by `package-lock.json`'s recorded integrity hash — so no separate binary download, checksum
-verification, or GitHub Action SHA pin is needed for the scanner itself. The recommend preset
-bundles rules for GitHub tokens, npm tokens, private key headers, basic-auth-in-URL credentials,
-AWS/GCP/Cloudflare/Stripe/Slack/OpenAI/Anthropic and other provider key shapes, and more.
+[secretlint](https://github.com/secretlint/secretlint) with the built-in
+`@secretlint/secretlint-rule-preset-recommend` preset, installed as an exact-pinned (`--save-exact`)
+npm devDependency. Secretlint v14 and later bundle that preset in the scanner package, so the
+separate `@secretlint/secretlint-rule-preset-recommend` package is no longer installed. The rule id
+in `.secretlintrc.json` is unchanged. Integrity is guaranteed the same way every other dependency
+in this repository is — by `package-lock.json`'s recorded integrity hash — so no separate binary
+download, checksum verification, or GitHub Action SHA pin is needed for the scanner itself. The
+recommend preset bundles rules for GitHub tokens, npm tokens, private key headers, basic-auth-in-URL
+credentials, AWS/GCP/Cloudflare/Stripe/Slack/OpenAI/Anthropic and other provider key shapes, and
+more.
 
 Every third-party GitHub Action this bundle's own workflow (`secret-scan.yml`) uses
 (`actions/checkout`, `actions/setup-node`) is pinned to the same immutable 40-character commit SHAs
@@ -98,7 +101,7 @@ marked `continue-on-error` and do gate normally.
 
 `buildSecretScanReleaseEvidence`/`renderSecretScanReleaseEvidence` (`src/release/secret-scan.ts`)
 produce a redacted, machine-readable record for a set of scan results: secretlint's own version,
-the installed rule preset's identity (`@secretlint/secretlint-rule-preset-recommend@<version>`),
+the recommend preset identity (`@secretlint/secretlint-rule-preset-recommend@<secretlint version>`),
 the exact source commit SHA, a per-surface status/detail/finding-count breakdown, an overall status
 (worst-of: `FAIL` > `BLOCKED` > `PASS`), and a findings summary built only from the redacted fields
 described above.

@@ -81,7 +81,7 @@ function loadPackageScripts(rootDir: string): readonly PackageScriptEntry[] {
 function loadWorkflows(rootDir: string): readonly WorkflowEntry[] {
   return KNOWN_WORKFLOW_FILES.map((fileName) => {
     const filePath = path.resolve(rootDir, fileName)
-    let exists = false
+    let exists: boolean
     try {
       exists = fs.existsSync(filePath)
     } catch {

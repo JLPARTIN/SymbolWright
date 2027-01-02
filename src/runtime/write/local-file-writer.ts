@@ -28,7 +28,7 @@ export function executeLocalFileWrite(
   }
 
   if (gateResult.dryRun) {
-    let diff: LocalFileWriteDiff | null = null
+    let diff: LocalFileWriteDiff | null
     try {
       const previousContent = fs.existsSync(gateResult.resolvedPath)
         ? fs.readFileSync(gateResult.resolvedPath, 'utf8')
@@ -47,7 +47,7 @@ export function executeLocalFileWrite(
     }
   }
 
-  let previousContent: string | null = null
+  let previousContent: string | null
   try {
     previousContent = fs.existsSync(gateResult.resolvedPath)
       ? fs.readFileSync(gateResult.resolvedPath, 'utf8')

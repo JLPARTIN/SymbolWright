@@ -96,7 +96,7 @@ export function parseMcpConfig(raw: string): McpConfig {
     parsed = JSON.parse(raw)
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
-    throw new Error(`mcp.json is not valid JSON: ${message}`)
+    throw new Error(`mcp.json is not valid JSON: ${message}`, { cause: error })
   }
 
   const root = assertRecord(parsed, 'mcp.json')

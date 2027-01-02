@@ -346,7 +346,7 @@ export function createOpenAiCompatibleLlmProvider(
 
       for (const [, accumulator] of [...toolCalls].sort(([a], [b]) => a - b)) {
         if (accumulator.id === undefined || accumulator.name === undefined) continue
-        let input: Record<string, unknown> = {}
+        let input: Record<string, unknown>
         try {
           input = accumulator.arguments.length > 0 ? JSON.parse(accumulator.arguments) : {}
         } catch {
