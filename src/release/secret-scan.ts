@@ -54,20 +54,10 @@ export function readSecretlintVersion(workspaceRoot: string): string {
   return pkg.version ?? 'unknown'
 }
 
-/** Reads the installed recommend rule preset's own version, used as the ruleset identity. */
+/** Reads the recommend preset identity. Secretlint v14+ bundles that preset in the scanner
+ * package, so the ruleset version is the installed `secretlint` version. */
 export function readSecretlintRulesetId(workspaceRoot: string): string {
-  const pkgPath = path.join(
-    workspaceRoot,
-    'node_modules',
-    '@secretlint',
-    'secretlint-rule-preset-recommend',
-    'package.json',
-  )
-  const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8')) as {
-    readonly name?: string
-    readonly version?: string
-  }
-  return `${pkg.name ?? '@secretlint/secretlint-rule-preset-recommend'}@${pkg.version ?? 'unknown'}`
+  return `@secretlint/secretlint-rule-preset-recommend@${readSecretlintVersion(workspaceRoot)}`
 }
 
 interface SecretlintMessage {
